@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sales Entry</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Check if user is logged in
+    if (!localStorage.getItem('currentUser')) {
+      window.location.href = 'login.html';
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+  </script>
+</head>
+<body>
+  <div style="display: flex;">
+    <div class="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <img src="logo.png" alt="Logo">
+          <h3>Welcome, Salesperson</h3>
+        </div>
+        <div class="menu">
+          <a href="salesdashboard.html" class="menu-item"><i>📊</i> Dashboard</a>
+          <a href="inventory.html" class="menu-item"><i>📦</i> Inventory</a>
+          <a href="salesentry.html" class="menu-item"><i>📝</i> Sales Entry</a>
+        </div>
+      </div>
+      <a onclick="handleLogout()" class="logout" style="cursor: pointer;"><i>➡️</i> Log Out</a>
+    </div>
+    <div class="main-content">
+      <div class="dashboard-header">
+        <h1>Sales Entry</h1>
+        <p>Log your sales into database for convenient tracking</p>
+      </div>
+
+      <div class="form-container">
+        <form id="salesForm" onsubmit="handleSubmit(event)">
+          <div class="form-grid">
+            <!-- Left Column -->
+            <div class="form-column">
+              <div class="form-group">
+                <label for="name">Name <span class="required">*</span></label>
+                <input type="text" id="name" name="name" placeholder="Enter customer name" required>
+              </div>
+
+              <div class="form-group">
+                <label for="contact">Contact <span class="required">*</span></label>
+                <input type="tel" id="contact" name="contact" placeholder="Enter phone number" required>
+              </div>
+
+              <div class="form-group">
+                <label for="paymentMethod">Payment method <span class="required">*</span></label>
+                <select id="paymentMethod" name="paymentMethod" required>
+                  <option value="">Select payment method</option>
+                  <option value="cash">Cash</option>
+                  <option value="mobile-money">Mobile Money</option>
+                  <option value="bank-transfer">Bank Transfer</option>
+                  <option value="credit">Credit</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="timestamp">Timestamp <span class="required">*</span></label>
+                <input type="text" id="timestamp" name="timestamp" placeholder="Auto generated" readonly>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="form-column">
+              <div class="form-group">
+                <label for="product">Product <span class="required">*</span></label>
+                <select id="product" name="product" required onchange="updatePrice()">
+                  <option value="">Select a product</option>
+                  <option value="Yam">Yam - ₵60 per bag</option>
+                  <option value="Maize">Maize - ₵50 per bag</option>
+                  <option value="Rice">Rice - ₵80 per bag</option>
+                  <option value="Millet">Millet - ₵40 per bag</option>
+                  <option value="Cassava">Cassava - ₵35 per bag</option>
+                <option value="Potato">Potato - ₵25 per bag</option>
+
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="unitPrice">Unit price <span class="required">*</span></label>
+                <input type="text" id="unitPrice" name="unitPrice" placeholder="Auto generated" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="bags">Bags / Quantity <span class="required">*</span></label>
+                <input type="number" id="bags" name="bags" placeholder="Enter quantity" min="1" required onchange="calculateTotal()">
+              </div>
+
+              <div class="form-group">
+                <label for="totalAmount">Total Amount <span class="required">*</span></label>
+                <input type="text" id="totalAmount" name="totalAmount" placeholder="Auto generated" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-save">Save</button>
+            <button type="reset" class="btn-cancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Set current timestamp on page load
+    function setTimestamp() {
+      const now = new Date();
+      const date = now.toLocaleDateString('en-GB');
+      const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('timestamp').value = `${date} ${time}`;
+    }
+
+    // Price mapping for products
+    const productPrices = {
+      'Yam': 60,
+      'Maize': 50,
+      'Rice': 80,
+      'Millet': 40,
+      'Cassava': 35
+    };
+
+    // Update price when product is selected
+    function updatePrice() {
+      const product = document.getElementById('product').value;
+      const price = productPrices[product] || 0;
+      document.getElementById('unitPrice').value = price ? `₵${price}` : '';
+      calculateTotal();
+    }
+
+    // Calculate total amount
+    function calculateTotal() {
+      const product = document.getElementById('product').value;
+      const bags = parseFloat(document.getElementById('bags').value) || 0;
+      const price = productPrices[product] || 0;
+      
+      const total = bags * price;
+      document.getElementById('totalAmount').value = total ? `₵${total.toFixed(2)}` : '';
+    }
+
+    // Handle form submission
+    function handleSubmit(event) {
+      event.preventDefault();
+      
+      const formData = {
+        name: document.getElementById('name').value,
+        contact: document.getElementById('contact').value,
+        product: document.getElementById('product').value,
+        bags: document.getElementById('bags').value,
+        unitPrice: document.getElementById('unitPrice').value,
+        paymentMethod: document.getElementById('paymentMethod').value,
+        timestamp: document.getElementById('timestamp').value,
+        totalAmount: document.getElementById('totalAmount').value
+      };
+
+      console.log('Form Data:', formData);
+      alert('Sales entry saved successfully!\n\nCustomer: ' + formData.name + '\nProduct: ' + formData.product + '\nTotal: ' + formData.totalAmount);
+      
+      // Reset form
+      document.getElementById('salesForm').reset();
+      setTimestamp();
+    }
+
+    // Initialize timestamp on page load
+    setTimestamp();
+
+    // Update timestamp every minute
+    setInterval(setTimestamp, 60000);
+  </script>
+</body>
+</html>

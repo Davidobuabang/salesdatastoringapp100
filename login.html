@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Agric Sales App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <!-- Left Side - Login Form -->
+    <div class="login-form-section">
+      <div class="login-form-wrapper">
+        <h1 class="login-title">Sign In/ Login</h1>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="username">Username:</label>
+            <input 
+              type="text" 
+              id="username" 
+              name="username" 
+              placeholder="Enter your username"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password:</label>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              placeholder="Enter your password"
+              required
+            >
+          </div>
+
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <div class="login-footer">
+          <p>Don't have an account? <a href="#signup">Sign up here</a></p>
+          <p><a href="#forgot">Forgot password?</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side - Branding -->
+    <div class="login-branding-section">
+      <div class="branding-content">
+        <h2>Data Entry<br>Made<br>Convenient</h2>
+        <img src="data-entry-illustration.png" alt="Data Entry Illustration" class="login-illustration">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      // Basic validation - in production, this would be sent to a server
+      if (username && password) {
+        // Store username in session/local storage for display
+        localStorage.setItem('currentUser', username);
+        
+        // Redirect to dashboard
+        window.location.href = 'salesdashboard.html';
+      } else {
+        alert('Please enter both username and password');
+      }
+    }
+
+    // If user is already logged in, redirect to dashboard
+    if (localStorage.getItem('currentUser')) {
+      window.location.href = 'salesdashboard.html';
+    }
+  </script>
+</body>
+</html>
